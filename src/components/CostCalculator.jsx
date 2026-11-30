@@ -200,8 +200,16 @@ export default function CostCalculator() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unlocked, total]);
 
+  // What we hand Klarna: the real basket lines with their actual amounts (in
+  // pence) so the order always reconciles to what we charge. The bundle line
+  // is a negative amount and becomes a Klarna discount line on the server.
   const orderLines = useCallback(
-    () => describeLines(lines).map((name, index) => ({ id: `line-${index}`, name })),
+    () =>
+      lines.map((line) => ({
+        id: line.id,
+        name: line.id === 'bundle' ? line.name : `${line.qty}x ${line.name}`,
+        amountPence: Math.round(line.amount * 100),
+      })),
     [lines]
   );
 

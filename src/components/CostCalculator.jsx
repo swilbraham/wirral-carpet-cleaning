@@ -96,6 +96,19 @@ export default function CostCalculator() {
   const [showAllDates, setShowAllDates] = useState(false);
   const quoteLogged = useRef(false);
 
+  // Days (or half-days) the owner has blocked off in RinseHQ, so the picker can
+  // grey them out. Fail-open: if the fetch fails, nothing is blocked here and
+  // RinseHQ still refuses a blocked booking on its side.
+  const [blockedDays, setBlockedDays] = useState({});
+  useEffect(() => {
+    let live = true;
+    fetch('/api/blocked-days')
+      .then((r) => (r.ok ? r.json() : { blocked: {} }))
+      .then((d) => { if (live) setBlockedDays(d.blocked || {}); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, []);
+
   const availableDates = useMemo(() => generateDates(), []);
 
   const { total, lines, minApplied, bundleApplied } = useMemo(
@@ -123,13 +136,35 @@ export default function CostCalculator() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Pick a day, moving off a half that's blocked for it.
+  const pickDate = (value) => {
+    setFormData((prev) => {
+      const b = blockedDays[value];
+      let timeSlot = prev.timeSlot;
+      if (b) {
+        if (timeSlot === 'am' && b.am) timeSlot = b.pm ? '' : 'pm';
+        else if (timeSlot === 'pm' && b.pm) timeSlot = b.am ? '' : 'am';
+      }
+      return { ...prev, date: value, timeSlot };
+    });
+  };
+
+  const pickSlot = (id) => {
+    const b = blockedDays[formData.date];
+    if (b && b[id]) return; // that half is blocked — ignore
+    setFormData((prev) => ({ ...prev, timeSlot: id }));
+  };
+
+  const selBlock = blockedDays[formData.date] || null;
+
   const canSubmit =
     formData.name.trim() &&
     formData.phone.trim() &&
     formData.address.trim() &&
     formData.postcode.trim() &&
     formData.date &&
-    formData.timeSlot;
+    formData.timeSlot &&
+    !(selBlock && selBlock[formData.timeSlot]);
 
   const applyCode = async () => {
     const code = codeEntry.trim().toUpperCase();
@@ -940,13 +975,19 @@ export default function CostCalculator() {
                       {(showAllDates ? availableDates : availableDates.slice(0, 12)).map((date) => {
                         const value = formatDateValue(date);
                         const isSelected = formData.date === value;
+                        const b = blockedDays[value];
+                        const fullBlocked = b && b.am && b.pm;
                         return (
                           <button
                             key={value}
                             type="button"
-                            onClick={() => setFormData((prev) => ({ ...prev, date: value }))}
+                            disabled={fullBlocked}
+                            title={fullBlocked ? 'Not available' : undefined}
+                            onClick={() => pickDate(value)}
                             className={`rounded-xl border-2 px-2 py-2.5 text-sm font-medium transition-all ${
-                              isSelected
+                              fullBlocked
+                                ? 'border-gray-100 text-gray-300 line-through cursor-not-allowed'
+                                : isSelected
                                 ? 'border-primary bg-primary/5 text-primary'
                                 : 'border-gray-100 text-gray-700 hover:border-gray-200'
                             }`}
@@ -978,13 +1019,18 @@ export default function CostCalculator() {
                         { id: 'pm', label: 'Afternoon', time: '12pm – 5pm', icon: '☀️' },
                       ].map((slot) => {
                         const isSelected = formData.timeSlot === slot.id;
+                        const slotBlocked = !!(selBlock && selBlock[slot.id] && formData.date);
                         return (
                           <button
                             key={slot.id}
                             type="button"
-                            onClick={() => setFormData((prev) => ({ ...prev, timeSlot: slot.id }))}
+                            disabled={slotBlocked}
+                            title={slotBlocked ? 'Not available that day' : undefined}
+                            onClick={() => pickSlot(slot.id)}
                             className={`flex flex-col items-center gap-1 rounded-xl border-2 px-4 py-4 transition-all ${
-                              isSelected
+                              slotBlocked
+                                ? 'border-gray-100 opacity-40 cursor-not-allowed'
+                                : isSelected
                                 ? 'border-primary bg-primary/5'
                                 : 'border-gray-100 hover:border-gray-200'
                             }`}
@@ -994,12 +1040,17 @@ export default function CostCalculator() {
                               {slot.label}
                             </span>
                             <span className={`text-sm ${isSelected ? 'text-primary/70' : 'text-gray-400'}`}>
-                              {slot.time}
+                              {slotBlocked ? 'Not available' : slot.time}
                             </span>
                           </button>
                         );
                       })}
                     </div>
+                    {selBlock && formData.date && (selBlock.am || selBlock.pm) && !(selBlock.am && selBlock.pm) && (
+                      <p className="mt-2 text-sm text-gray-500">
+                        {selBlock.am ? 'Morning' : 'Afternoon'} isn&rsquo;t available that day — please pick the other, or another day.
+                      </p>
+                    )}
                   </div>
 
                   <button

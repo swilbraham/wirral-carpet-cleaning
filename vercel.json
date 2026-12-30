@@ -27,6 +27,10 @@
       "destination": "https://deepclean-hire.vercel.app/hire"
     },
     {
+      "source": "/hire/",
+      "destination": "https://deepclean-hire.vercel.app/hire"
+    },
+    {
       "source": "/hire/:path*",
       "destination": "https://deepclean-hire.vercel.app/hire/:path*"
     },

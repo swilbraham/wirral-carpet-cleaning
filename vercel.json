@@ -23,6 +23,14 @@
   ],
   "rewrites": [
     {
+      "source": "/hire",
+      "destination": "https://deepclean-hire.vercel.app/hire"
+    },
+    {
+      "source": "/hire/:path*",
+      "destination": "https://deepclean-hire.vercel.app/hire/:path*"
+    },
+    {
       "source": "/((?!api/|assets/|sundayoffer|easter|4carpets99).*)",
       "destination": "/index.html"
     }

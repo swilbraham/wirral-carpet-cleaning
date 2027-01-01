@@ -24,6 +24,11 @@ const faqs = [
       'We serve the entire Wirral peninsula, Liverpool, Chester and surrounding areas across Merseyside and Cheshire. This includes Birkenhead, Prenton, Wallasey, Heswall, West Kirby, Bebington, Bromborough, Ellesmere Port, Neston, Hoylake, Southport, St Helens, Warrington and more.',
   },
   {
+    question: 'I searched "carpet cleaning near me" — do you cover my area?',
+    answer:
+      'Very likely, yes. We are a local, Wirral-based carpet cleaning company covering the whole Wirral peninsula, Liverpool, Chester and the wider Merseyside and Cheshire area — over 45 towns and villages. If you found us searching for carpet cleaning near you, just call 0151 936 9664 or pop your postcode into our online booking form and we will confirm we cover your street.',
+  },
+  {
     question: 'Are your carpet cleaning products safe for pets and children?',
     answer:
       'Absolutely. We use eco-friendly, non-toxic cleaning solutions that are completely safe for pets, children and allergy sufferers. All our products are professionally formulated and leave no harmful residue behind.',

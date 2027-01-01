@@ -25,20 +25,86 @@ export default function LocationPage() {
     .map((name) => locations.find((l) => l.name === name))
     .filter(Boolean);
 
-  const metaTitle = `Carpet Cleaning in ${location.name} | Wirral Carpet Cleaning`;
-  const metaDescription = `Professional carpet cleaning, upholstery cleaning & biohazard cleaning in ${location.name}, ${location.county}. 15+ years experience, fully insured. Free quotes — 0151 936 9664.`;
+  const areaUrl = `https://www.wirralcarpetcleaning.com/areas/${location.slug}`;
+  const metaTitle = `Carpet Cleaning in ${location.name} | Local Carpet Cleaners Near You`;
+  const metaDescription = `Looking for carpet cleaning near you in ${location.name}, ${location.county}? Local, fully insured carpet, upholstery & biohazard cleaning. 15+ years experience. Free quotes — 0151 936 9664.`;
 
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
-    name: 'Wirral Carpet Cleaning Limited',
-    url: `https://www.wirralcarpetcleaning.com/areas/${location.slug}`,
+    '@id': `${areaUrl}#business`,
+    name: `Wirral Carpet Cleaning — ${location.name}`,
+    alternateName: 'Wirral Carpet Cleaning Limited',
+    url: areaUrl,
     telephone: '+441519369664',
-    areaServed: {
-      '@type': 'City',
-      name: location.name,
+    email: 'contact@wirralcarpetcleaning.com',
+    image: 'https://www.wirralcarpetcleaning.com/logo.png',
+    logo: 'https://www.wirralcarpetcleaning.com/logo.png',
+    priceRange: '££',
+    currenciesAccepted: 'GBP',
+    paymentAccepted: 'Cash, Credit Card, Bank Transfer, Klarna',
+    description: `Professional carpet cleaning, upholstery cleaning and biohazard cleaning in ${location.name}, ${location.county}. Local, fully insured team with over 15 years of experience.`,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Wirral',
+      addressRegion: 'Merseyside',
+      addressCountry: 'GB',
     },
-    description: `Professional carpet and upholstery cleaning services in ${location.name}, ${location.county}.`,
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: 53.3727,
+      longitude: -3.0738,
+    },
+    areaServed: [
+      { '@type': 'City', name: location.name },
+      ...location.nearby.map((n) => ({ '@type': 'City', name: n })),
+    ],
+    openingHoursSpecification: [
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '08:00',
+        closes: '18:00',
+      },
+    ],
+    aggregateRating: {
+      '@type': 'AggregateRating',
+      ratingValue: '5',
+      reviewCount: '6',
+      bestRating: '5',
+      worstRating: '1',
+    },
+  };
+
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: `Do you offer carpet cleaning near me in ${location.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Yes. ${location.name} is one of our regular service areas. We are a local, Wirral-based carpet cleaning company and can usually be with you quickly — often the same week. Call 0151 936 9664 or book online for a fixed price.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `How much does carpet cleaning cost in ${location.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `Domestic carpet cleaning in ${location.name} starts from £60 for the first room and £30 for each additional room. Upholstery cleaning starts from £50. We provide free, no-obligation quotes and take no payment until the job is complete.`,
+        },
+      },
+      {
+        '@type': 'Question',
+        name: `Are you a local carpet cleaner covering ${location.name}?`,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `We are a local, fully insured team with over 15 years of experience serving ${location.name} and the wider ${location.county} area. All technicians are DBS-checked and use eco-friendly products that are safe for children, pets and allergy sufferers.`,
+        },
+      },
+    ],
   };
 
   return (
@@ -46,12 +112,12 @@ export default function LocationPage() {
       <Helmet>
         <title>{metaTitle}</title>
         <meta name="description" content={metaDescription} />
-        <link
-          rel="canonical"
-          href={`https://www.wirralcarpetcleaning.com/areas/${location.slug}`}
-        />
+        <link rel="canonical" href={areaUrl} />
         <script type="application/ld+json">
           {JSON.stringify(localBusinessSchema)}
+        </script>
+        <script type="application/ld+json">
+          {JSON.stringify(faqSchema)}
         </script>
       </Helmet>
 
@@ -95,6 +161,11 @@ export default function LocationPage() {
           <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-6">
             Carpet Cleaning Services in {location.name}
           </h2>
+          <p className="text-gray-600 leading-relaxed text-lg mb-6">
+            Searching for <strong>carpet cleaning near you in {location.name}</strong>?
+            As a local, Wirral-based company we cover {location.name} regularly, so we can
+            usually be on your doorstep quickly — often within the same week.
+          </p>
           <p className="text-gray-600 leading-relaxed text-lg mb-6">
             {location.description}
           </p>

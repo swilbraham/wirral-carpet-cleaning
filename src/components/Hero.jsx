@@ -83,8 +83,8 @@ export default function Hero() {
               className="text-lg md:text-xl text-gray-300 max-w-2xl mb-10 leading-relaxed"
             >
               Expert carpet cleaning, upholstery cleaning and biohazard cleaning for homes and businesses.
-              We restore what others can't — serving Liverpool, Wirral, Chester and
-              communities throughout Merseyside and Cheshire.
+              Your local carpet cleaners near you — we restore what others can't, serving Liverpool,
+              Wirral, Chester and communities right across Merseyside and Cheshire.
             </motion.p>
 
             {/* CTAs */}
